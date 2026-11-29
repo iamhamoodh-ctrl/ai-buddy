@@ -1,36 +1,14 @@
-plugins {
-    id 'com.android.application'
-}
+plugins { id 'com.android.application' }
 
 android {
     namespace 'com.deskaibuddy.app'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.deskaibuddy.app"
+        applicationId 'com.deskaibuddy.app'
         minSdk 26
         targetSdk 34
-        versionCode 2
-        versionName "2.0-LiquidGlass"
+        versionCode 1
+        versionName '1.0'
     }
-
-    buildTypes {
-        release {
-            minifyEnabled true
-            shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        }
-        debug {
-            minifyEnabled false
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-}
-
-dependencies {
-    // Zero third-party libraries: ultra-low RAM footprint for Galaxy A2 Core (1 GB RAM)
 }

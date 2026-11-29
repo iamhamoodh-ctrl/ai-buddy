@@ -1,16 +1,27 @@
-# Desk AI Buddy v2.0 — Liquid Glass Smart Display Launcher
+# Desk AI Buddy — Android APK project
 
-Minimalistic, Apple Liquid Glass-inspired smart display OS engineered for the **Samsung Galaxy A2 Core** (`960x540` landscape, 1 GB RAM, Android 8.1 Go).
+This wraps the Desk AI Buddy UI prototype in a native Android WebView activity.
 
-## Features Included
-- **Liquid Glass UI Engine:** Layered translucent panels with top-edge specular rim lighting, 4 wallpaper themes, Auto Night-Dim mode, and a 60 FPS Fast Specular Glass mode tuned for the Exynos 7870 GPU.
-- **Gemini 3.8 Multimodal & Voice Pipeline:** Supports `gemini-3.8-flash`, `gemini-3.5-flash-lite`, and `gemini-3.1-pro-preview` with function calling, plus selectable **Android Native TTS** or **Gemini 3.8 Flash / Flash-Lite Neural TTS** (`Aoede`, `Kore`, `Zephyr`, `Puck`, `Charon`, `Fenrir`).
-- **Doubt Clearing Studio + Camera Snap:** Type equations/questions or snap a photo of a textbook problem using the Galaxy A2 Core rear camera.
-- **Spotify Connect Mini-Player:** Live track display, playback controls, and voice-triggered music playback.
-- **Zero-Dependency Slippy Map:** Lightweight OpenStreetMap viewer with voice and text location search.
-- **Smart Home IoT Grid:** 6 customizable Wi-Fi relay/webhook tiles controllable by touch or natural voice commands.
+## App configuration
+- Application ID: `com.deskaibuddy.app`
+- Minimum Android: 8.0 (API 26)
+- Compile / target SDK: 34
+- Orientation: portrait
+- Full-screen immersive display; screen kept awake while the app is open
 
-## Build the `.apk` via GitHub Actions (2 Minutes)
-1. Extract this ZIP and upload everything inside `DeskAIBuddy_v2/` (including the `.github` folder) to a GitHub repository.
-2. Open the **Actions** tab and download **`DeskAIBuddy-v2-LiquidGlass-APK`** once the build finishes.
-3. Install `app-debug.apk` on your Galaxy A2 Core, press **Home**, select **Desk AI Buddy > Always**, and tap the **`⚙` gear icon** to configure your API keys and devices.
+## Build an APK with GitHub Actions
+1. Create a new GitHub repository.
+2. Upload **all files and folders inside this project** (including the hidden `.github` folder).
+3. Open the repository's **Actions** tab.
+4. Select **Build Desk AI Buddy APK** and click **Run workflow** (or wait for the automatic build after pushing to `main`).
+5. When the run completes, open it and download the `DeskAIBuddy-APK` artifact.
+6. Extract the downloaded artifact ZIP; it contains `app-debug.apk`.
+7. Copy the APK to your Samsung phone, allow installation from that file manager when prompted, and install it.
+
+## Build locally
+Install Android Studio with Android SDK 34 and JDK 17, open this folder as a project, then run the `assembleDebug` Gradle task.
+
+## Current functionality and limitations
+This APK contains the current UI prototype: dashboard, clock/date, theme settings, assistant mock screen, browser speech hooks, music mockup and demo smart-home toggles. It is **not yet connected** to Gemini, live weather, Spotify streaming or Home Assistant devices. Those services need secure backend/API integrations. The HTML currently uses demo weather and demo content. The Web Speech API may not be available in the Android System WebView on every phone/browser version.
+
+No API keys or private tokens are included. Do not add secrets to the HTML or APK.
