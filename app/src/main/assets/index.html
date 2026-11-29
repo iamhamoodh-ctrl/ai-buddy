@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Desk AI Buddy — Liquid Glass OS</title>
+<style>
+  :root {
+    --bg-base: #060913;
+    --mesh-1: rgba(14, 165, 233, 0.26);
+    --mesh-2: rgba(99, 102, 241, 0.22);
+    --mesh-3: rgba(16, 185, 129, 0.14);
+    --glass-fill: linear-gradient(155deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.04) 100%);
+    --glass-sub: rgba(255,255,255,0.055);
+    --glass-rim-top: rgba(255,255,255,0.28);
+    --glass-rim-side: rgba(255,255,255,0.10);
+    --accent: #38bdf8;
+    --accent-solid: #0ea5e9;
+    --spotify: #1db954;
+    --text: #f8fafc;
+    --text-dim: #94a3b8;
+    --blur-val: 0px;
+  }
+
+  body.theme-aurora {
+    --bg-base: #050b10;
+    --mesh-1: rgba(16, 185, 129, 0.26);
+    --mesh-2: rgba(6, 182, 212, 0.22);
+    --mesh-3: rgba(139, 92, 246, 0.16);
+    --accent: #34d399;
+    --accent-solid: #10b981;
+  }
+
+  body.theme-sunset {
+    --bg-base: #0f0712;
+    --mesh-1: rgba(244, 63, 94, 0.24);
+    --mesh-2: rgba(245, 158, 11, 0.20);
+    --mesh-3: rgba(168, 85, 247, 0.16);
+    --accent: #fb7185;
+    --accent-solid: #f43f5e;
+  }
+
+  body.theme-oled {
+    --bg-base: #000000;
+    --mesh-1: rgba(255, 255, 255, 0.03);
+    --mesh-2: rgba(255, 255, 255, 0.02);
+    --mesh-3: rgba(0, 0, 0, 0);
+    --glass-fill: linear-gradient(155deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+    --accent: #f87171;
+    --accent-solid: #ef4444;
+  }
+
+  body.full-blur {
+    --blur-val: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg-base);
+    background-image:
+      radial-gradient(circle at 14% 18%, var(--mesh-1), transparent 46%),
+      radial-gradient(circle at 86% 22%, var(--mesh-2), transparent 48%),
+      radial-gradient(circle at 52% 92%, var(--mesh-3), transparent 45%);
+    color: var(--text);
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  /* Apple Liquid Glass Material Surface */
+  .glass-panel {
+    background: var(--glass-fill);
+    backdrop-filter: blur(var(--blur-val));
+    -webkit-backdrop-filter: blur(var(--blur-val));
+    border-radius: 22px;
+    border: 1px solid var(--glass-rim-side);
+    border-top: 1px solid var(--glass-rim-top);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .glass-subcard {
+    background: var(--glass-sub);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 11px 13px;
+  }
+
+  /* LEFT AMBIENT COLUMN */
+  .clock-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .clock-time {
+    font-size: 3.35rem;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock-sec {
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--accent);
+    margin-left: 3px;
+  }
+  .clock-date {
+    font-size: 0.92rem;
+    color: var(--text-dim);
+    margin-top: 5px;
+    font-weight: 500;
+  }
+  .gear-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.08);
+    color: var(--text);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* Weather & 3-Day Forecast */
+  .weather-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .weather-temp {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .weather-info {
+    text-align: right;
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.35;
+  }
+  .forecast-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .fc-day {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+  .fc-day strong {
+    display: block;
+    color: var(--text);
+    font-size: 0.82rem;
+    margin-top: 1px;
+  }
+
+  /* Spotify Mini Player */
+  .spotify-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sp-meta {
+    overflow: hidden;
+    flex: 1;
+  }
+  .sp-tag {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--spotify);
+    font-weight: 700;
+  }
+  .sp-title {
+    font-size: 0.86rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sp-artist {
+    font-size: 0.74rem;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sp-controls {
+    display: flex;
+    gap: 5px;
+  }
+  .sp-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.1);
+    color: var(--text);
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sp-btn.play {
+    background: var(--spotify);
+    color: #03150a;
+    font-weight: 700;
+  }
+
+  /* RIGHT INTERACTIVE DECK */
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .segmented-pill {
+    display: flex;
+    background: rgba(0, 0, 0, 0.32);
+    border-radius: 999px;
+    padding: 3px;
+    border: 1px solid rgba(255,255,255,0.08);
+    flex: 1;
+  }
+  .seg-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .seg-btn.active {
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .status-badge {
+    font-size: 0.74rem;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tab-view {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  .tab-view.active {
+    display: flex;
+  }
+
+  /* TAB 1: AI BUDDY */
+  .orb-stage {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 4px 2px;
+  }
+  .liquid-orb {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #bae6fd 0%, #38bdf8 38%, #0369a1 85%, #0c4a6e 100%);
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.42), inset 0 3px 8px rgba(255,255,255,0.65);
+    cursor: pointer;
+    transition: transform 0.25s ease;
+  }
+  .liquid-orb.listening {
+    background: radial-gradient(circle at 32% 28%, #fecdd3 0%, #f43f5e 45%, #881337 100%);
+    box-shadow: 0 0 28px rgba(244, 63, 94, 0.55), inset 0 3px 8px rgba(255,255,255,0.65);
+    animation: orbPulse 1s infinite ease-in-out;
+  }
+  .liquid-orb.thinking {
+    background: radial-gradient(circle at 32% 28%, #ddd6fe 0%, #8b5cf6 45%, #4c1d95 100%);
+    animation: orbSpin 1.2s infinite alternate ease-in-out;
+  }
+  .liquid-orb.speaking {
+    animation: orbSpeak 0.42s infinite alternate ease-in-out;
+  }
+  @keyframes orbPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+  @keyframes orbSpin { 0% { transform: scale(0.95); } 100% { transform: scale(1.06); } }
+  @keyframes orbSpeak { 0% { transform: scale(0.96); } 100% { transform: scale(1.1); } }
+
+  .ai-bubble {
+    flex: 1;
+    height: 158px;
+    background: rgba(0, 0, 0, 0.28);
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 12px 14px;
+    overflow-y: auto;
+    font-size: 0.94rem;
+    line-height: 1.45;
+    color: #f1f5f9;
+  }
+
+  .chip-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 0;
+  }
+  .chip {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text);
+    font-size: 0.76rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-solid {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 13px;
+    border: none;
+    background: var(--accent-solid);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+  }
+  .btn-glass {
+    padding: 10px 14px;
+    border-radius: 13px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.08);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  /* TAB 2: DOUBT SOLVER */
+  .doubt-output {
+    flex: 1;
+    background: rgba(0,0,0,0.3);
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 11px 13px;
+    overflow-y: auto;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    margin-bottom: 8px;
+  }
+  .doubt-bar {
+    display: flex;
+    gap: 6px;
+  }
+  .glass-input {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(0,0,0,0.35);
+    color: var(--text);
+    font-size: 0.86rem;
+    outline: none;
+  }
+
+  /* TAB 3: SLIPPY MAP */
+  .map-frame {
+    flex: 1;
+    border-radius: 15px;
+    overflow: hidden;
+    position: relative;
+    background: #0d1526;
+    border: 1px solid rgba(255,255,255,0.12);
+    margin-bottom: 8px;
+  }
+  .map-tiles {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 256px);
+    grid-template-rows: repeat(2, 256px);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .map-tiles img {
+    width: 256px;
+    height: 256px;
+    display: block;
+    filter: brightness(0.86) contrast(1.06);
+  }
+  .map-pin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -100%);
+    background: var(--accent-solid);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    white-space: nowrap;
+  }
+  .map-zoom {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* TAB 4: SMART HOME IOT */
+  .iot-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 8px;
+    flex: 1;
+  }
+  .iot-tile {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-top: 1px solid rgba(255,255,255,0.22);
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .iot-tile.on {
+    background: rgba(56, 189, 248, 0.20);
+    border-color: rgba(56, 189, 248, 0.55);
+  }
+  .iot-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.25rem;
+  }
+  .iot-state {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.3);
+    color: var(--text-dim);
+  }
+  .iot-tile.on .iot-state {
+    background: var(--accent-solid);
+    color: #fff;
+  }
+  .iot-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  /* SETTINGS MODAL */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 6, 14, 0.82);
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 99;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-window {
+    width: 100%;
+    max-width: 680px;
+    max-height: 92vh;
+    background: #0d1424;
+    border: 1px solid rgba(255,255,255,0.16);
+    border-top: 1px solid rgba(255,255,255,0.3);
+    border-radius: 22px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .set-tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .set-tab-btn {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.05);
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .set-tab-btn.active {
+    background: var(--accent-solid);
+    color: #fff;
+    border-color: var(--accent-solid);
+  }
+  .set-pane {
+    display: none;
+    overflow-y: auto;
+    max-height: 56vh;
+    flex-direction: column;
+    gap: 9px;
+    padding-right: 4px;
+  }
+  .set-pane.active {
+    display: flex;
+  }
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .field label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-bottom: 3px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: #060913;
+    color: var(--text);
+    font-size: 0.84rem;
+  }
+</style>
+</head>
+<body>
+
+  <!-- LEFT COLUMN: AMBIENT CLOCK, WEATHER FORECAST & SPOTIFY -->
+  <section class="glass-panel">
+    <div>
+      <div class="clock-header">
+        <div>
+          <div class="clock-time"><span id="clockMain">00:00</span><span class="clock-sec" id="clockSec">00</span></div>
+          <div class="clock-date" id="clockDate">Loading date...</div>
+        </div>
+        <button class="gear-btn" onclick="openSettings()" title="Settings">&#9881;</button>
+      </div>
+    </div>
+
+    <!-- Weather + 3-Day Forecast -->
+    <div class="glass-subcard">
+      <div class="weather-top">
+        <div class="weather-temp" id="curTemp">--°C</div>
+        <div class="weather-info">
+          <div id="curCond" style="color:var(--text);font-weight:600;">Fetching Weather</div>
+          <div id="curWind">Wind: -- km/h</div>
+        </div>
+      </div>
+      <div class="forecast-strip" id="forecastStrip">
+        <div class="fc-day"><span>Day 1</span><strong>--°/--°</strong></div>
+        <div class="fc-day"><span>Day 2</span><strong>--°/--°</strong></div>
+        <div class="fc-day"><span>Day 3</span><strong>--°/--°</strong></div>
+      </div>
+    </div>
+
+    <!-- Spotify Connect Mini-Player -->
+    <div class="glass-subcard spotify-card">
+      <div class="sp-meta">
+        <div class="sp-tag">&#9835; Spotify Connect</div>
+        <div class="sp-title" id="spTitle">Not Playing</div>
+        <div class="sp-artist" id="spArtist">Tap play or say "Play music"</div>
+      </div>
+      <div class="sp-controls">
+        <button class="sp-btn" onclick="spotifyCmd('previous')" title="Previous">&#9198;</button>
+        <button class="sp-btn play" id="spPlayBtn" onclick="spotifyToggle()" title="Play/Pause">&#9654;</button>
+        <button class="sp-btn" onclick="spotifyCmd('next')" title="Next">&#9197;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT COLUMN: LIQUID GLASS MULTI-CARD DECK -->
+  <section class="glass-panel">
+    <div class="nav-bar">
+      <div class="segmented-pill">
+        <button class="seg-btn active" onclick="switchTab('ai', this)">AI Buddy</button>
+        <button class="seg-btn" onclick="switchTab('doubt', this)">Doubts</button>
+        <button class="seg-btn" onclick="switchTab('map', this)">Map</button>
+        <button class="seg-btn" onclick="switchTab('iot', this)">Home</button>
+      </div>
+      <span class="status-badge" id="statusBadge">Ready</span>
+    </div>
+
+    <!-- CARD 1: CONVERSATIONAL AI BUDDY -->
+    <div class="tab-view active" id="tab-ai">
+      <div class="orb-stage">
+        <div class="liquid-orb" id="orb" onclick="startListening()"></div>
+        <div class="ai-bubble" id="aiOutput">
+          Welcome to Desk AI Buddy. Tap the glass orb or press <strong>Speak</strong> to ask questions, control devices, play Spotify, or open maps.
+        </div>
+      </div>
+      <div class="chip-row">
+        <button class="chip" onclick="handleUserQuery('Give me a quick morning briefing and weather summary.')">&#9728; Briefing</button>
+        <button class="chip" onclick="handleUserQuery('Turn on Desk Lamp')">&#128161; Desk Lamp On</button>
+        <button class="chip" onclick="handleUserQuery('Show Colombo Fort on map')">&#128205; Map Colombo</button>
+        <button class="chip" onclick="handleUserQuery('Play chill focus music on Spotify')">&#127925; Play Chill</button>
+      </div>
+      <div class="action-row">
+        <button class="btn-solid" onclick="startListening()">&#127908; Speak</button>
+        <button class="btn-glass" onclick="stopAll()">Stop</button>
+      </div>
+    </div>
+
+    <!-- CARD 2: DOUBT SOLVER & MULTIMODAL CAMERA -->
+    <div class="tab-view" id="tab-doubt">
+      <div class="doubt-output" id="doubtOutput">
+        <strong>Doubt Clearing Studio</strong><br>
+        Type a math, science, or coding question below—or tap <strong>&#128247; Snap</strong> to capture a textbook problem with your camera.
+      </div>
+      <div class="doubt-bar">
+        <input type="text" class="glass-input" id="doubtInput" placeholder="Ask any study doubt or formula..." onkeydown="if(event.key==='Enter') submitDoubt()" />
+        <button class="btn-glass" onclick="triggerCameraDoubt()" title="Capture Problem">&#128247; Snap</button>
+        <button class="btn-solid" style="flex:none;" onclick="submitDoubt()">Solve</button>
+      </div>
+    </div>
+
+    <!-- CARD 3: LIGHTWEIGHT OPENSTREETMAP VIEWER -->
+    <div class="tab-view" id="tab-map">
+      <div class="map-frame">
+        <div class="map-tiles" id="mapTiles"></div>
+        <div class="map-pin" id="mapPinLabel">&#128205; Colombo</div>
+        <div class="map-zoom">
+          <button class="sp-btn" onclick="zoomMap(1)">+</button>
+          <button class="sp-btn" onclick="zoomMap(-1)">-</button>
+        </div>
+      </div>
+      <div class="doubt-bar">
+        <input type="text" class="glass-input" id="mapSearchInput" placeholder="Search city, landmark, or address..." onkeydown="if(event.key==='Enter') searchMapPlace()" />
+        <button class="btn-solid" style="flex:none;" onclick="searchMapPlace()">Go</button>
+      </div>
+    </div>
+
+    <!-- CARD 4: SMART HOME IOT CONTROL GRID -->
+    <div class="tab-view" id="tab-iot">
+      <div class="iot-grid" id="iotGrid"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-window">
+      <div class="modal-head">
+        <strong>Desk AI Buddy — System Preferences</strong>
+        <div class="set-tabs">
+          <button class="set-tab-btn active" onclick="switchSetTab('s-ai', this)">AI &amp; Voice</button>
+          <button class="set-tab-btn" onclick="switchSetTab('s-ui', this)">Glass &amp; Display</button>
+          <button class="set-tab-btn" onclick="switchSetTab('s-sp', this)">Spotify</button>
+          <button class="set-tab-btn" onclick="switchSetTab('s-iot', this)">Smart Home</button>
+        </div>
+      </div>
+
+      <!-- Settings Tab 1: AI & Voice -->
+      <div class="set-pane active" id="s-ai">
+        <div class="field">
+          <label>Gemini API Key (from aistudio.google.com)</label>
+          <input type="password" id="cfgApiKey" placeholder="AIzaSy..." />
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label>Reasoning &amp; Multimodal Model</label>
+            <select id="cfgModel">
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash (Recommended)</option>
+              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Ultra Fast)</option>
+              <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Deep Doubt Solver)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Voice Output Engine</label>
+            <select id="cfgVoiceEngine">
+              <option value="native">Android Native TTS (Instant / Offline)</option>
+              <option value="gemini-3.8-flash-lite-tts">Gemini 3.8 Flash-Lite TTS (Neural)</option>
+              <option value="gemini-3.8-flash-tts">Gemini 3.8 Flash TTS (Studio HD)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label>Gemini Neural Voice Persona</label>
+            <select id="cfgVoiceName">
+              <option value="Aoede">Aoede (Warm &amp; Clear)</option>
+              <option value="Kore">Kore (Calm &amp; Balanced)</option>
+              <option value="Zephyr">Zephyr (Bright &amp; Friendly)</option>
+              <option value="Puck">Puck (Energetic)</option>
+              <option value="Charon">Charon (Deep &amp; Grounded)</option>
+              <option value="Fenrir">Fenrir (Crisp &amp; Direct)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Speech Speed (0.8x – 1.3x)</label>
+            <input type="number" step="0.05" min="0.7" max="1.5" id="cfgSpeechRate" value="1.0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Tab 2: Glass & Display -->
+      <div class="set-pane" id="s-ui">
+        <div class="field-grid">
+          <div class="field">
+            <label>Liquid Glass Wallpaper Theme</label>
+            <select id="cfgTheme">
+              <option value="default">Spatial Ocean (Deep Blue)</option>
+              <option value="aurora">Emerald Aurora</option>
+              <option value="sunset">Warm Sunset Glass</option>
+              <option value="oled">Midnight OLED Minimal</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Glass Shader Mode (Galaxy A2 Core Tuning)</label>
+            <select id="cfgBlurMode">
+              <option value="fast">Fast Specular Glass (60 FPS Recommended)</option>
+              <option value="blur">Full Backdrop Blur (Higher GPU load)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label>Weather Latitude</label>
+            <input type="text" id="cfgLat" placeholder="6.9271" />
+          </div>
+          <div class="field">
+            <label>Weather Longitude</label>
+            <input type="text" id="cfgLon" placeholder="79.8612" />
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label>Auto Night-Dim Start (24h Hour, -1 = Off)</label>
+            <input type="number" min="-1" max="23" id="cfgDimStart" value="22" />
+          </div>
+          <div class="field">
+            <label>Auto Night-Dim End (24h Hour)</label>
+            <input type="number" min="0" max="23" id="cfgDimEnd" value="6" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Tab 3: Spotify -->
+      <div class="set-pane" id="s-sp">
+        <div class="field">
+          <label>Spotify Web API OAuth Token (from developer.spotify.com)</label>
+          <input type="password" id="cfgSpotifyToken" placeholder="BQD..." />
+        </div>
+        <p style="font-size:0.76rem;color:var(--text-dim);line-height:1.4;">
+          Enables live track metadata and Spotify Connect playback control across your phone, PC, or smart speaker when you say <em>"Play [song/playlist] on Spotify"</em> or tap the mini-player.
+        </p>
+      </div>
+
+      <!-- Settings Tab 4: Smart Home IoT -->
+      <div class="set-pane" id="s-iot">
+        <p style="font-size:0.75rem;color:var(--text-dim);">
+          Configure local HTTP endpoints (ESP8266/ESP32 Tasmota, ESPHome, or Home Assistant webhooks). Voice commands automatically match device names.
+        </p>
+        <div id="iotConfigList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+
+      <div class="action-row" style="margin-top:4px;">
+        <button class="btn-solid" onclick="saveSettings()">Save &amp; Apply</button>
+        <button class="btn-glass" onclick="openAndroidSettings()">Android Settings</button>
+        <button class="btn-glass" onclick="closeSettings()">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const DEFAULT_IOT = [
+    { id: "dev1", name: "Desk Lamp", icon: "&#128161;", on: false, urlOn: "http://192.168.1.50/cm?cmnd=Power%20On", urlOff: "http://192.168.1.50/cm?cmnd=Power%20Off" },
+    { id: "dev2", name: "Ceiling Fan", icon: "&#127744;", on: false, urlOn: "http://192.168.1.51/cm?cmnd=Power%20On", urlOff: "http://192.168.1.51/cm?cmnd=Power%20Off" },
+    { id: "dev3", name: "Room Light", icon: "&#9728;", on: false, urlOn: "http://192.168.1.52/cm?cmnd=Power%20On", urlOff: "http://192.168.1.52/cm?cmnd=Power%20Off" },
+    { id: "dev4", name: "Smart Plug", icon: "&#128268;", on: false, urlOn: "http://192.168.1.53/cm?cmnd=Power%20On", urlOff: "http://192.168.1.53/cm?cmnd=Power%20Off" },
+    { id: "dev5", name: "PC Monitor", icon: "&#128421;", on: false, urlOn: "http://192.168.1.54/cm?cmnd=Power%20On", urlOff: "http://192.168.1.54/cm?cmnd=Power%20Off" },
+    { id: "dev6", name: "Night Mode", icon: "&#127769;", on: false, urlOn: "http://192.168.1.55/cm?cmnd=Power%20On", urlOff: "http://192.168.1.55/cm?cmnd=Power%20Off" }
+  ];
+
+  let appCfg = {
+    apiKey: "",
+    model: "gemini-3.8-flash",
+    voiceEngine: "native",
+    voiceName: "Aoede",
+    speechRate: 1.0,
+    theme: "default",
+    blurMode: "fast",
+    lat: 6.9271,
+    lon: 79.8612,
+    dimStart: 22,
+    dimEnd: 6,
+    spotifyToken: "",
+    iotDevices: DEFAULT_IOT
+  };
+
+  let mapState = { lat: 6.9271, lon: 79.8612, zoom: 13, label: "Colombo" };
+  let spotifyPlaying = false;
+  let currentAudio = null;
+
+  function loadConfig() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("desk_buddy_v2_cfg") || "{}");
+      appCfg = Object.assign({}, appCfg, saved);
+      if (!Array.isArray(appCfg.iotDevices) || appCfg.iotDevices.length === 0) {
+        appCfg.iotDevices = DEFAULT_IOT;
+      }
+    } catch (e) {}
+    applyAppearance();
+    renderIoTGrid();
+    mapState.lat = parseFloat(appCfg.lat) || 6.9271;
+    mapState.lon = parseFloat(appCfg.lon) || 79.8612;
+    renderMap();
+  }
+
+  function applyAppearance() {
+    document.body.className = "";
+    if (appCfg.theme && appCfg.theme !== "default") {
+      document.body.classList.add("theme-" + appCfg.theme);
+    }
+    if (appCfg.blurMode === "blur") {
+      document.body.classList.add("full-blur");
+    }
+  }
+
+  /* NAVIGATION */
+  function switchTab(tabId, btnEl) {
+    document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
+    document.getElementById("tab-" + tabId).classList.add("active");
+    if (btnEl) {
+      document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+    } else {
+      const idx = { ai: 0, doubt: 1, map: 2, iot: 3 }[tabId] || 0;
+      document.querySelectorAll(".seg-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+    }
+  }
+
+  function switchSetTab(paneId, btnEl) {
+    document.querySelectorAll(".set-pane").forEach(p => p.classList.remove("active"));
+    document.getElementById(paneId).classList.add("active");
+    document.querySelectorAll(".set-tab-btn").forEach(b => b.classList.remove("active"));
+    btnEl.classList.add("active");
+  }
+
+  /* CLOCK & AUTO NIGHT-DIM */
+  function tickClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const ss = String(now.getSeconds()).padStart(2, "0");
+    document.getElementById("clockMain").textContent = `${hh}:${mm}`;
+    document.getElementById("clockSec").textContent = ss;
+    document.getElementById("clockDate").textContent = now.toLocaleDateString([], {
+      weekday: "long", month: "short", day: "numeric"
+    });
+
+    // Check auto night-dim schedule
+    const h = now.getHours();
+    const s = Number(appCfg.dimStart);
+    const e = Number(appCfg.dimEnd);
+    if (s >= 0 && window.AndroidBridge && window.AndroidBridge.setScreenBrightness) {
+      const isNight = s > e ? (h >= s || h < e) : (h >= s && h < e);
+      window.AndroidBridge.setScreenBrightness(isNight ? 0.08 : 0.75);
+    }
+  }
+  setInterval(tickClock, 1000);
+  tickClock();
+
+  /* WEATHER & 3-DAY FORECAST (OPEN-METEO) */
+  function weatherText(code) {
+    if (code === 0) return "Clear Sky";
+    if (code <= 3) return "Partly Cloudy";
+    if (code <= 48) return "Foggy";
+    if (code <= 67) return "Rainy";
+    if (code <= 82) return "Showers";
+    if (code >= 95) return "Thunderstorm";
+    return "Cloudy";
+  }
+
+  async function refreshWeather() {
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${appCfg.lat}&longitude=${appCfg.lon}&current_weather=true&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.current_weather) {
+        document.getElementById("curTemp").textContent = `${Math.round(data.current_weather.temperature)}°C`;
+        document.getElementById("curCond").textContent = weatherText(data.current_weather.weathercode);
+        document.getElementById("curWind").textContent = `Wind: ${data.current_weather.windspeed} km/h`;
+      }
+      if (data.daily && data.daily.time) {
+        const strip = document.getElementById("forecastStrip");
+        strip.innerHTML = data.daily.time.map((dt, i) => {
+          const dayName = new Date(dt + "T12:00:00").toLocaleDateString([], { weekday: "short" });
+          const hi = Math.round(data.daily.temperature_2m_max[i]);
+          const lo = Math.round(data.daily.temperature_2m_min[i]);
+          return `<div class="fc-day"><span>${dayName}</span><strong>${hi}°/${lo}°</strong></div>`;
+        }).join("");
+      }
+    } catch (e) {
+      document.getElementById("curCond").textContent = "Weather Offline";
+    }
+  }
+
+  /* SPOTIFY CONNECT CONTROLLER */
+  async function refreshSpotifyState() {
+    if (!appCfg.spotifyToken) return;
+    try {
+      const res = await fetch("https://api.spotify.com/v1/me/player", {
+        headers: { Authorization: "Bearer " + appCfg.spotifyToken }
+      });
+      if (res.status === 200) {
+        const data = await res.json();
+        spotifyPlaying = !!data.is_playing;
+        document.getElementById("spPlayBtn").innerHTML = spotifyPlaying ? "&#10074;&#10074;" : "&#9654;";
+        if (data.item) {
+          document.getElementById("spTitle").textContent = data.item.name;
+          document.getElementById("spArtist").textContent = data.item.artists.map(a => a.name).join(", ");
+        }
+      }
+    } catch (e) {}
+  }
+  setInterval(refreshSpotifyState, 15000);
+
+  async function spotifyToggle() {
+    if (!appCfg.spotifyToken) {
+      openSettings();
+      switchSetTab("s-sp", document.querySelectorAll(".set-tab-btn")[2]);
+      return;
+    }
+    const endpoint = spotifyPlaying ? "pause" : "play";
+    await fetch(`https://api.spotify.com/v1/me/player/${endpoint}`, {
+      method: "PUT",
+      headers: { Authorization: "Bearer " + appCfg.spotifyToken }
+    });
+    spotifyPlaying = !spotifyPlaying;
+    document.getElementById("spPlayBtn").innerHTML = spotifyPlaying ? "&#10074;&#10074;" : "&#9654;";
+    setTimeout(refreshSpotifyState, 800);
+  }
+
+  async function spotifyCmd(action) {
+    if (!appCfg.spotifyToken) return;
+    await fetch(`https://api.spotify.com/v1/me/player/${action}`, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + appCfg.spotifyToken }
+    });
+    setTimeout(refreshSpotifyState, 800);
+  }
+
+  async function playSpotifyQuery(query) {
+    if (!appCfg.spotifyToken) {
+      return "Add your Spotify token in Settings to control Spotify playback.";
+    }
+    try {
+      const sRes = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=track,playlist&limit=1`, {
+        headers: { Authorization: "Bearer " + appCfg.spotifyToken }
+      });
+      const sData = await sRes.json();
+      const track = sData?.tracks?.items?.[0];
+      const playlist = sData?.playlists?.items?.[0];
+      const body = track ? { uris: [track.uri] } : (playlist ? { context_uri: playlist.uri } : {});
+      await fetch("https://api.spotify.com/v1/me/player/play", {
+        method: "PUT",
+        headers: {
+          Authorization: "Bearer " + appCfg.spotifyToken,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      setTimeout(refreshSpotifyState, 900);
+      return track ? `Playing ${track.name} on Spotify.` : `Starting ${query} on Spotify.`;
+    } catch (e) {
+      return "Could not reach Spotify Connect.";
+    }
+  }
+
+  /* SLIPPY OPENSTREETMAP VIEWER */
+  function lon2tile(lon, zoom) { return Math.floor((lon + 180) / 360 * Math.pow(2, zoom)); }
+  function lat2tile(lat, zoom) {
+    return Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * Math.pow(2, zoom));
+  }
+
+  function renderMap() {
+    const z = mapState.zoom;
+    const cx = lon2tile(mapState.lon, z);
+    const cy = lat2tile(mapState.lat, z);
+    const maxTile = Math.pow(2, z);
+    let html = "";
+    for (let dy = -1; dy <= 0; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const tx = (cx + dx + maxTile) % maxTile;
+        const ty = Math.max(0, Math.min(maxTile - 1, cy + dy));
+        html += `<img src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" alt="" />`;
+      }
+    }
+    document.getElementById("mapTiles").innerHTML = html;
+    document.getElementById("mapPinLabel").innerHTML = `&#128205; ${mapState.label}`;
+  }
+
+  function zoomMap(delta) {
+    mapState.zoom = Math.max(3, Math.min(17, mapState.zoom + delta));
+    renderMap();
+  }
+
+  async function searchMapPlace(customQuery) {
+    const q = customQuery || document.getElementById("mapSearchInput").value.trim();
+    if (!q) return;
+    switchTab("map");
+    document.getElementById("mapPinLabel").textContent = "Searching...";
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+      const items = await res.json();
+      if (items && items.length > 0) {
+        mapState.lat = parseFloat(items[0].lat);
+        mapState.lon = parseFloat(items[0].lon);
+        mapState.label = items[0].display_name.split(",")[0];
+        mapState.zoom = 14;
+        renderMap();
+        return `Showing ${mapState.label} on the map.`;
+      }
+      document.getElementById("mapPinLabel").textContent = "Not found";
+      return `I could not find ${q} on the map.`;
+    } catch (e) {
+      return "Map lookup failed. Check Wi-Fi.";
+    }
+  }
+
+  /* SMART HOME IOT GRID */
+  function renderIoTGrid() {
+    const grid = document.getElementById("iotGrid");
+    grid.innerHTML = appCfg.iotDevices.map((d, idx) => `
+      <div class="iot-tile ${d.on ? "on" : ""}" onclick="toggleIoTDevice(${idx})">
+        <div class="iot-top">
+          <span>${d.icon}</span>
+          <span class="iot-state">${d.on ? "ON" : "OFF"}</span>
+        </div>
+        <div class="iot-name">${d.name}</div>
+      </div>
+    `).join("");
+  }
+
+  async function toggleIoTDevice(idx, forceState) {
+    const dev = appCfg.iotDevices[idx];
+    if (!dev) return "Device not found.";
+    dev.on = typeof forceState === "boolean" ? forceState : !dev.on;
+    localStorage.setItem("desk_buddy_v2_cfg", JSON.stringify(appCfg));
+    renderIoTGrid();
+    const targetUrl = dev.on ? dev.urlOn : dev.urlOff;
+    if (targetUrl) {
+      try { fetch(targetUrl, { mode: "no-cors" }); } catch (e) {}
+    }
+    return `${dev.name} turned ${dev.on ? "on" : "off"}.`;
+  }
+
+  /* VOICE & GEMINI 3.8 ENGINE (WITH TOOL CALLING & NEURAL TTS) */
+  function setOrbState(cls, badgeText) {
+    const orb = document.getElementById("orb");
+    orb.className = cls ? `liquid-orb ${cls}` : "liquid-orb";
+    document.getElementById("statusBadge").textContent = badgeText;
+  }
+
+  function startListening() {
+    if (!appCfg.apiKey) {
+      openSettings();
+      return;
+    }
+    stopAll();
+    if (window.AndroidBridge) {
+      window.AndroidBridge.startListening();
+      return;
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      document.getElementById("aiOutput").textContent = "SpeechRecognition unavailable in desktop preview.";
+      return;
+    }
+    const rec = new SR();
+    rec.lang = "en-US";
+    rec.onstart = () => setOrbState("listening", "Listening...");
+    rec.onresult = (e) => onNativeSpeechResult(e.results[0][0].transcript);
+    rec.onerror = (e) => setOrbState("", "Mic: " + e.error);
+    rec.start();
+  }
+
+  function onNativePartialResult(txt) {
+    document.getElementById("aiOutput").textContent = `Listening: "${txt}"...`;
+  }
+
+  async function onNativeSpeechResult(prompt) {
+    switchTab("ai");
+    await handleUserQuery(prompt);
+  }
+
+  async function handleUserQuery(prompt) {
+    const out = document.getElementById("aiOutput");
+    out.innerHTML = `<span style="color:var(--accent)">You:</span> ${prompt}<br><span style="color:var(--text-dim)">Thinking...</span>`;
+    setOrbState("thinking", "Thinking...");
+
+    if (!appCfg.apiKey) {
+      out.textContent = "Tap the gear icon to enter your Gemini API key.";
+      setOrbState("", "Setup Needed");
+      return;
+    }
+
+    const deviceNames = appCfg.iotDevices.map(d => d.name).join(", ");
+    const tools = [{
+      functionDeclarations: [
+        {
+          name: "control_iot_device",
+          description: `Turn a smart home IoT device on or off. Available devices: ${deviceNames}`,
+          parameters: {
+            type: "OBJECT",
+            properties: {
+              device_name: { type: "STRING" },
+              state: { type: "BOOLEAN", description: "true for ON, false for OFF" }
+            },
+            required: ["device_name", "state"]
+          }
+        },
+        {
+          name: "show_map_location",
+          description: "Search and display a city, place, or landmark on the smart display map",
+          parameters: {
+            type: "OBJECT",
+            properties: { place: { type: "STRING" } },
+            required: ["place"]
+          }
+        },
+        {
+          name: "play_spotify",
+          description: "Play a song, artist, or mood playlist on Spotify",
+          parameters: {
+            type: "OBJECT",
+            properties: { query: { type: "STRING" } },
+            required: ["query"]
+          }
+        }
+      ]
+    }];
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${appCfg.model}:generateContent?key=${encodeURIComponent(appCfg.apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: "You are Desk AI Buddy, a concise, helpful smart display assistant. Reply in 1-2 clean spoken sentences without markdown symbols. Use tools whenever the user asks to control lights/devices, open a map location, or play Spotify." }]
+          },
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          tools: tools
+        })
+      });
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      let replyText = "";
+
+      for (const p of parts) {
+        if (p.functionCall) {
+          const fn = p.functionCall.name;
+          const args = p.functionCall.args || {};
+          if (fn === "control_iot_device") {
+            const idx = appCfg.iotDevices.findIndex(d => d.name.toLowerCase().includes((args.device_name || "").toLowerCase()));
+            switchTab("iot");
+            replyText = idx >= 0 ? await toggleIoTDevice(idx, !!args.state) : `Could not find ${args.device_name}.`;
+          } else if (fn === "show_map_location") {
+            replyText = await searchMapPlace(args.place);
+          } else if (fn === "play_spotify") {
+            replyText = await playSpotifyQuery(args.query);
+          }
+        } else if (p.text) {
+          replyText += p.text;
+        }
+      }
+
+      if (!replyText) {
+        replyText = data?.error?.message || "I could not process that request.";
+      }
+
+      out.textContent = replyText;
+      speakReply(replyText);
+    } catch (err) {
+      setOrbState("", "Offline");
+      out.textContent = "Network error reaching Gemini API. Check Wi-Fi.";
+    }
+  }
+
+  /* DOUBT SOLVER (TEXT + MULTIMODAL CAMERA) */
+  async function submitDoubt(base64Jpeg) {
+    const q = document.getElementById("doubtInput").value.trim();
+    if (!q && !base64Jpeg) return;
+    if (!appCfg.apiKey) { openSettings(); return; }
+
+    const box = document.getElementById("doubtOutput");
+    box.innerHTML = `<span style="color:var(--accent)">Analyzing ${base64Jpeg ? "captured image" : "question"}...</span>`;
+    setOrbState("thinking", "Solving...");
+
+    const userParts = [];
+    if (base64Jpeg) {
+      userParts.push({ inlineData: { mimeType: "image/jpeg", data: base64Jpeg } });
+    }
+    userParts.push({ text: q || "Solve this problem step by step clearly and concisely." });
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${appCfg.model}:generateContent?key=${encodeURIComponent(appCfg.apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: "You are a clear, concise tutor on a compact smart display. Give a structured step-by-step solution and highlight the final answer clearly." }]
+          },
+          contents: [{ role: "user", parts: userParts }]
+        })
+      });
+      const data = await res.json();
+      const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || "Could not solve.";
+      box.innerHTML = ans.replace(/
+/g, "<br>");
+      document.getElementById("doubtInput").value = "";
+      setOrbState("", "Ready");
+    } catch (e) {
+      box.textContent = "Error reaching Gemini API.";
+      setOrbState("", "Error");
+    }
+  }
+
+  function triggerCameraDoubt() {
+    if (window.AndroidBridge && window.AndroidBridge.captureDoubtPhoto) {
+      window.AndroidBridge.captureDoubtPhoto();
+    } else {
+      alert("Camera Snap uses the Galaxy A2 Core rear camera inside the Android APK.");
+    }
+  }
+
+  function onNativeCameraImage(b64) {
+    switchTab("doubt");
+    submitDoubt(b64);
+  }
+
+  /* VOICE SYNTHESIS: ANDROID NATIVE TTS OR GEMINI 3.8 NEURAL TTS */
+  async function speakReply(text) {
+    if (appCfg.voiceEngine === "native" || !appCfg.apiKey) {
+      if (window.AndroidBridge) {
+        window.AndroidBridge.speak(text, parseFloat(appCfg.speechRate) || 1.0);
+      } else if ("speechSynthesis" in window) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = parseFloat(appCfg.speechRate) || 1.0;
+        u.onstart = () => setOrbState("speaking", "Speaking");
+        u.onend = () => setOrbState("", "Ready");
+        window.speechSynthesis.speak(u);
+      }
+      return;
+    }
+
+    // Gemini 3.8 Flash TTS / Flash-Lite TTS Neural Audio
+    setOrbState("speaking", "Synthesizing...");
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${appCfg.voiceEngine}:generateContent?key=${encodeURIComponent(appCfg.apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text }] }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: appCfg.voiceName || "Aoede" }
+              }
+            }
+          }
+        })
+      });
+      const data = await res.json();
+      const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+      if (inline && inline.data) {
+        playBase64Audio(inline.data, inline.mimeType || "audio/l16");
+      } else {
+        setOrbState("", "Ready");
+      }
+    } catch (e) {
+      setOrbState("", "Ready");
+    }
+  }
+
+  function playBase64Audio(b64, mimeType) {
+    const raw = atob(b64);
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+
+    // Wrap raw 24kHz 16-bit mono PCM in a WAV header if needed
+    let blob;
+    if (mimeType.includes("wav")) {
+      blob = new Blob([bytes], { type: "audio/wav" });
+    } else {
+      const wavBuffer = new ArrayBuffer(44 + bytes.length);
+      const view = new DataView(wavBuffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + bytes.length, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, 24000, true);
+      view.setUint32(28, 48000, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, bytes.length, true);
+      new Uint8Array(wavBuffer, 44).set(bytes);
+      blob = new Blob([wavBuffer], { type: "audio/wav" });
+    }
+
+    const url = URL.createObjectURL(blob);
+    currentAudio = new Audio(url);
+    currentAudio.onplay = () => setOrbState("speaking", "Speaking");
+    currentAudio.onended = () => { URL.revokeObjectURL(url); setOrbState("", "Ready"); };
+    currentAudio.play();
+  }
+
+  function stopAll() {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+    }
+    if (window.AndroidBridge) {
+      window.AndroidBridge.stopAll();
+    } else if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setOrbState("", "Ready");
+  }
+
+  /* SETTINGS MODAL HANDLERS */
+  function openSettings() {
+    document.getElementById("cfgApiKey").value = appCfg.apiKey;
+    document.getElementById("cfgModel").value = appCfg.model;
+    document.getElementById("cfgVoiceEngine").value = appCfg.voiceEngine;
+    document.getElementById("cfgVoiceName").value = appCfg.voiceName;
+    document.getElementById("cfgSpeechRate").value = appCfg.speechRate;
+    document.getElementById("cfgTheme").value = appCfg.theme;
+    document.getElementById("cfgBlurMode").value = appCfg.blurMode;
+    document.getElementById("cfgLat").value = appCfg.lat;
+    document.getElementById("cfgLon").value = appCfg.lon;
+    document.getElementById("cfgDimStart").value = appCfg.dimStart;
+    document.getElementById("cfgDimEnd").value = appCfg.dimEnd;
+    document.getElementById("cfgSpotifyToken").value = appCfg.spotifyToken;
+
+    document.getElementById("iotConfigList").innerHTML = appCfg.iotDevices.map((d, i) => `
+      <div class="field-grid" style="background:rgba(255,255,255,0.03);padding:6px;border-radius:8px;">
+        <input type="text" id="iotName_${i}" value="${d.name}" placeholder="Device Name" />
+        <input type="text" id="iotOn_${i}" value="${d.urlOn}" placeholder="HTTP ON URL" />
+      </div>
+    `).join("");
+
+    document.getElementById("settingsModal").classList.add("open");
+  }
+
+  function closeSettings() {
+    document.getElementById("settingsModal").classList.remove("open");
+  }
+
+  function saveSettings() {
+    appCfg.apiKey = document.getElementById("cfgApiKey").value.trim();
+    appCfg.model = document.getElementById("cfgModel").value;
+    appCfg.voiceEngine = document.getElementById("cfgVoiceEngine").value;
+    appCfg.voiceName = document.getElementById("cfgVoiceName").value;
+    appCfg.speechRate = parseFloat(document.getElementById("cfgSpeechRate").value) || 1.0;
+    appCfg.theme = document.getElementById("cfgTheme").value;
+    appCfg.blurMode = document.getElementById("cfgBlurMode").value;
+    appCfg.lat = parseFloat(document.getElementById("cfgLat").value) || 6.9271;
+    appCfg.lon = parseFloat(document.getElementById("cfgLon").value) || 79.8612;
+    appCfg.dimStart = parseInt(document.getElementById("cfgDimStart").value, 10);
+    appCfg.dimEnd = parseInt(document.getElementById("cfgDimEnd").value, 10);
+    appCfg.spotifyToken = document.getElementById("cfgSpotifyToken").value.trim();
+
+    appCfg.iotDevices.forEach((d, i) => {
+      const nEl = document.getElementById(`iotName_${i}`);
+      const uEl = document.getElementById(`iotOn_${i}`);
+      if (nEl) d.name = nEl.value.trim() || d.name;
+      if (uEl) {
+        d.urlOn = uEl.value.trim();
+        d.urlOff = d.urlOn.replace(/Power%20On|Power On|\/on/i, m => m.includes("%20") ? "Power%20Off" : (m.includes(" ") ? "Power Off" : "/off"));
+      }
+    });
+
+    localStorage.setItem("desk_buddy_v2_cfg", JSON.stringify(appCfg));
+    applyAppearance();
+    renderIoTGrid();
+    refreshWeather();
+    refreshSpotifyState();
+    closeSettings();
+  }
+
+  function openAndroidSettings() {
+    if (window.AndroidBridge && window.AndroidBridge.openSystemSettings) {
+      window.AndroidBridge.openSystemSettings();
+    } else {
+      alert("Only available on the Android phone.");
+    }
+  }
+
+  loadConfig();
+  refreshWeather();
+  setInterval(refreshWeather, 1800000);
+  refreshSpotifyState();
+</script>
+</body>
+</html>
